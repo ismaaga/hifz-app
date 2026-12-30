@@ -126,6 +126,11 @@ dialog::backdrop{background:#0008}
 .mb{text-align:center;font-family:KFGQPC,"Amiri Quran",serif;font-size:5.6cqi;line-height:1.95;height:1.95em}
 .pno{text-align:center;font-size:13px;color:var(--mute);direction:ltr;margin-top:4px}
 .pnav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+ .inst{background:var(--soft);border-bottom:1px solid var(--line);padding:10px 16px}
+.inrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.inrow img{border-radius:10px;flex:none}
+.intx{flex:1 1 200px;display:grid}.intx span{color:var(--mute);font-size:14px}
+.guide{margin:10px 0 4px;padding-inline-start:22px}.guide li{margin:4px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -140,6 +145,8 @@ dialog::backdrop{background:#0008}
 <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
 <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
 </nav></div></header>
+<div id="install" class="inst" hidden><div class="wrap inrow"><img src="icons/icon-192.png" alt="" width="44" height="44"><div class="intx"><b>Install Hifz as an app</b><span id="insub">Opens full screen from your Home Screen, and works offline.</span></div><button class="acc" id="instbtn">Install app</button><button class="ghost" id="instx" aria-label="Not now">Not now</button></div>
+<div class="wrap" id="iosguide" hidden><ol class="guide"><li>Tap the <b>Share</b> button <span aria-hidden="true">⬆︎</span> in Safari's toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open <b>Hifz</b> from its icon.</li></ol><p class="note" id="iosnote"></p></div></div>
 <main class="wrap" id="main"><p>Loading…</p></main>
 <dialog id="dlg"><p id="dlgText"></p><div class="done-row" id="dlgBtns"></div></dialog>
 <script>
@@ -590,6 +597,23 @@ async function boot(){
     const r=await fetch('quran.json');Q=await r.json();
   }catch(e){$('main').textContent='The Quran text could not load. Please reload the page.';return}
   render();
+}
+/* ---------- install prompt ---------- */
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|GSA|FBAN|Instagram/.test(ua);
+  let later=false;try{later=+localStorage.getItem('hifzInstLater')>Date.now()}catch(e){}
+  let ev=null;const box=$('install'),btn=$('instbtn'),g=$('iosguide');
+  const show=()=>{if(!standalone&&!later)box.hidden=false};
+  if(!standalone&&ios){btn.textContent='Show me how';show();if(!safari)$('iosnote').textContent='Open this page in Safari first: Add to Home Screen only works there on iPhone and iPad.'}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.textContent='Install app';show()});
+  addEventListener('appinstalled',()=>{box.hidden=true});
+  btn.onclick=async()=>{
+    if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);ev=null;if(r?.outcome==='accepted')box.hidden=true;return}
+    g.hidden=!g.hidden;btn.textContent=g.hidden?'Show me how':'Hide steps';
+  };
+  $('instx').onclick=()=>{box.hidden=true;try{localStorage.setItem('hifzInstLater',Date.now()+3*864e5)}catch(e){}};
 }
 boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
