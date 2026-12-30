@@ -1,0 +1,15 @@
+{
+  "name": "Hifz: last 5 hizb",
+  "short_name": "Hifz",
+  "description": "Memorise the last five hizb of the Quran, from Al-Jumu'ah to An-Nas, with Husary's recitation.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e5a4a",
+  "theme_color": "#0e5a4a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
