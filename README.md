@@ -7,3 +7,5 @@ A web app for memorising the last five hizb of the Quran (hizb 56 to 60, Al-Jumu
 - Recitation: Mahmoud Khalil Al-Husary (Hafs), ayah by ayah from EveryAyah.
 
 Progress is saved in the browser on each device.
+
+Open it at https://ismaaga.github.io/hifz-app/ and use Add to Home Screen in Safari to install it.
